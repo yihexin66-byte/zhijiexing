@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -26,7 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -87,52 +90,61 @@ fun ZhijiexingApp() {
         appState.goTab(0)
     }
 
-    Box(Modifier.fillMaxSize().background(Background)) {
-        if (appState.booting) {
-            SplashScreen()
-        } else if (appState.session == null) {
-            LoginScreen(appState)
-        } else {
-            MainScreen(appState)
-        }
+    val baseDensity = LocalDensity.current
+    // 全局字号：在系统字体缩放的基线上叠加设置页选择的倍率，页面里所有 sp 文本统一生效
+    CompositionLocalProvider(
+        LocalDensity provides Density(
+            density = baseDensity.density,
+            fontScale = baseDensity.fontScale * appState.fontScale
+        )
+    ) {
+        Box(Modifier.fillMaxSize().background(Background)) {
+            if (appState.booting) {
+                SplashScreen()
+            } else if (appState.session == null) {
+                LoginScreen(appState)
+            } else {
+                MainScreen(appState)
+            }
 
-        AnimatedContent(
-            targetState = appState.stack.lastOrNull(),
-            transitionSpec = {
-                if (targetState != null) {
-                    (slideInHorizontally(initialOffsetX = { it / 5 }, animationSpec = androidx.compose.animation.core.tween(260)) +
-                        fadeIn(androidx.compose.animation.core.tween(220))) togetherWith
-                        fadeOut(androidx.compose.animation.core.tween(160))
-                } else {
-                    fadeIn(androidx.compose.animation.core.tween(160)) togetherWith
-                        (slideOutHorizontally(targetOffsetX = { it / 5 }, animationSpec = androidx.compose.animation.core.tween(240)) +
-                            fadeOut(androidx.compose.animation.core.tween(200)))
-                }
-            },
-            label = "detail"
-        ) { screen ->
-            if (screen != null) {
-                Box(Modifier.fillMaxSize().background(Background)) {
-                    ScreenHost(appState, screen)
+            AnimatedContent(
+                targetState = appState.stack.lastOrNull(),
+                transitionSpec = {
+                    if (targetState != null) {
+                        (slideInHorizontally(initialOffsetX = { it / 5 }, animationSpec = androidx.compose.animation.core.tween(260)) +
+                            fadeIn(androidx.compose.animation.core.tween(220))) togetherWith
+                            fadeOut(androidx.compose.animation.core.tween(160))
+                    } else {
+                        fadeIn(androidx.compose.animation.core.tween(160)) togetherWith
+                            (slideOutHorizontally(targetOffsetX = { it / 5 }, animationSpec = androidx.compose.animation.core.tween(240)) +
+                                fadeOut(androidx.compose.animation.core.tween(200)))
+                    }
+                },
+                label = "detail"
+            ) { screen ->
+                if (screen != null) {
+                    Box(Modifier.fillMaxSize().background(Background)) {
+                        ScreenHost(appState, screen)
+                    }
                 }
             }
-        }
 
-        SnackbarHost(
-            hostState = appState.snackbar,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = 24.dp, vertical = 96.dp)
-        ) { data ->
-            Box(
-                Modifier
-                    .shadow(10.dp, RoundedCornerShape(14.dp))
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(PrimarySoft)
-                    .border(1.dp, Line, RoundedCornerShape(14.dp))
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                Text(data.visuals.message, color = PrimaryDeep, fontSize = 13.sp)
+            SnackbarHost(
+                hostState = appState.snackbar,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 24.dp, vertical = 96.dp)
+            ) { data ->
+                Box(
+                    Modifier
+                        .shadow(10.dp, RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(PrimarySoft)
+                        .border(1.dp, Line, RoundedCornerShape(14.dp))
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Text(data.visuals.message, color = PrimaryDeep, fontSize = 13.sp)
+                }
             }
         }
     }

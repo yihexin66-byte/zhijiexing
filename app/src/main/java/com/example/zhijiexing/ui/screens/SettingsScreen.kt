@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Logout
@@ -63,6 +64,7 @@ import com.example.zhijiexing.ui.theme.PurpleSoft
 import com.example.zhijiexing.ui.theme.TextHint
 import com.example.zhijiexing.ui.theme.TextMain
 import com.example.zhijiexing.ui.theme.TextSub
+import kotlin.math.abs
 
 @Composable
 fun SettingsScreen(appState: AppState) {
@@ -71,6 +73,9 @@ fun SettingsScreen(appState: AppState) {
     var direction by remember { mutableStateOf(store.direction) }
     var showClearConfirm by remember { mutableStateOf(false) }
     var showLogoutConfirm by remember { mutableStateOf(false) }
+    val fontLevelLabel = FONT_LEVELS
+        .firstOrNull { abs(appState.fontScale - it.second) < 0.001f }
+        ?.first ?: "标准"
 
     Box(Modifier.fillMaxSize()) {
         DecoBackground()
@@ -200,6 +205,42 @@ fun SettingsScreen(appState: AppState) {
                             }
                         }
                     }
+                    Spacer(Modifier.height(16.dp))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(Line.copy(alpha = 0.75f)))
+                    Spacer(Modifier.height(14.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SoftIconBox(Icons.Outlined.FormatSize, PrimaryDeep, PrimarySoft, size = 38.dp, iconSize = 19.dp, radius = 12.dp)
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("字号大小", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = TextMain)
+                            Text("当前 $fontLevelLabel 档 · 全应用生效", fontSize = 10.sp, color = TextHint)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FONT_LEVELS.forEach { (label, scale) ->
+                            val selected = abs(appState.fontScale - scale) < 0.001f
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (selected) PrimaryDeep else Color(0xFFF4F7FC))
+                                    .clickable { appState.updateFontScale(scale) }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                            ) {
+                                Text(
+                                    label,
+                                    fontSize = 11.sp,
+                                    color = if (selected) Color.White else TextSub,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                )
+                            }
+                        }
+                    }
                 }
                 Spacer(Modifier.height(18.dp))
 
@@ -286,6 +327,7 @@ fun SettingsScreen(appState: AppState) {
                 appState.applyPlan(store.loadPlan())
                 goal = store.dailyGoal
                 direction = store.direction
+                appState.updateFontScale(store.fontScale)
                 appState.bump()
                 appState.showMessage("本地学习数据已清除")
             }
@@ -305,6 +347,15 @@ fun SettingsScreen(appState: AppState) {
         )
     }
 }
+
+/** 字号五档（与参考项目「我的」页同一套档位），值为全局字体缩放倍率。 */
+private val FONT_LEVELS = listOf(
+    "极小" to 0.85f,
+    "小" to 0.92f,
+    "标准" to 1.00f,
+    "大" to 1.08f,
+    "极大" to 1.15f
+)
 
 @Composable
 private fun SettingsSectionTitle(text: String) {

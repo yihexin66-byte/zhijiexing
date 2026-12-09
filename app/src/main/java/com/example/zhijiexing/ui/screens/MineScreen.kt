@@ -278,7 +278,8 @@ private fun ProfileCard(appState: AppState, onEdit: () -> Unit) {
                         appState.displayName,
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = Color.White,
+                        modifier = Modifier.clickable { onEdit() }
                     )
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -302,7 +303,14 @@ private fun ProfileCard(appState: AppState, onEdit: () -> Unit) {
                         )
                     }
                 }
-                Icon(Icons.Outlined.EmojiEvents, null, tint = Color(0xFFFFD98A), modifier = Modifier.size(26.dp))
+                Box(
+                    Modifier
+                        .clip(CircleShape)
+                        .clickable { appState.push(Screen.Certificates) }
+                        .padding(7.dp)
+                ) {
+                    Icon(Icons.Outlined.EmojiEvents, "我的证书", tint = Color(0xFFFFD98A), modifier = Modifier.size(26.dp))
+                }
             }
             Spacer(Modifier.height(16.dp))
             Row(

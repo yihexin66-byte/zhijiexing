@@ -42,6 +42,11 @@ class SessionStore(context: Context) {
         get() = prefs.getString(KEY_DIRECTION, "HarmonyOS 应用开发") ?: "HarmonyOS 应用开发"
         set(value) = prefs.edit().putString(KEY_DIRECTION, value).apply()
 
+    /** 应用内字号缩放，1.0 为标准档；与其他偏好一样只保存在本机。 */
+    var fontScale: Float
+        get() = prefs.getFloat(KEY_FONT_SCALE, 1f)
+        set(value) = prefs.edit().putFloat(KEY_FONT_SCALE, value.coerceIn(0.85f, 1.15f)).apply()
+
     fun readUser(): UserInfo? {
         if (token.isBlank()) return null
         val raw = prefs.getString(KEY_USER, "") ?: return null
@@ -248,6 +253,7 @@ class SessionStore(context: Context) {
         private const val KEY_DAILY_GOAL = "daily_goal"
         private const val KEY_LEVEL = "level"
         private const val KEY_DIRECTION = "direction"
+        private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_BOOKMARKS = "bookmarks"
         private const val KEY_WRONGS = "wrong_questions"
         private const val KEY_PLAN = "study_plan"

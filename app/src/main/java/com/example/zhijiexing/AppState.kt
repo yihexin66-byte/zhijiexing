@@ -61,6 +61,10 @@ class AppState(context: Context) {
     var readKnowledge by mutableStateOf(repository.store.readKnowledge())
         private set
 
+    /** 全局字号缩放，1.0 为标准档，设置页修改后立即应用到整个应用。 */
+    var fontScale by mutableStateOf(repository.store.fontScale)
+        private set
+
     init {
         repository.apiClient.onUnauthorized = {
             scope.launch {
@@ -134,6 +138,11 @@ class AppState(context: Context) {
 
     fun bump() {
         dataVersion++
+    }
+
+    fun updateFontScale(scale: Float) {
+        repository.store.fontScale = scale
+        fontScale = repository.store.fontScale
     }
 
     fun push(screen: Screen) {
